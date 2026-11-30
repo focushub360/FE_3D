@@ -342,8 +342,8 @@ export const RealisticGlobe: React.FC<RealisticGlobeProps> = ({ activeRegionId, 
       const deltaX = e.clientX - prevMouseX;
       const deltaY = e.clientY - prevMouseY;
 
-      targetRotY += deltaX * 0.006;
-      targetRotX = Math.max(-0.6, Math.min(0.6, targetRotX + deltaY * 0.006));
+      targetRotY += deltaX * 0.012;
+      targetRotX = Math.max(-0.6, Math.min(0.6, targetRotX + deltaY * 0.01));
 
       prevMouseX = e.clientX;
       prevMouseY = e.clientY;
@@ -375,8 +375,8 @@ export const RealisticGlobe: React.FC<RealisticGlobeProps> = ({ activeRegionId, 
       const deltaX = e.touches[0].clientX - touchStartX;
       const deltaY = e.touches[0].clientY - touchStartY;
 
-      targetRotY += deltaX * 0.007;
-      targetRotX = Math.max(-0.6, Math.min(0.6, targetRotX + deltaY * 0.007));
+      targetRotY += deltaX * 0.012;
+      targetRotX = Math.max(-0.6, Math.min(0.6, targetRotX + deltaY * 0.01));
 
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
@@ -400,15 +400,15 @@ export const RealisticGlobe: React.FC<RealisticGlobeProps> = ({ activeRegionId, 
       reqId = requestAnimationFrame(animate);
 
       // Smooth interpolation to target rotation
-      earthGroup.rotation.y += (targetRotY - earthGroup.rotation.y) * 0.05;
-      earthGroup.rotation.x += (targetRotX - earthGroup.rotation.x) * 0.05;
+      earthGroup.rotation.y += (targetRotY - earthGroup.rotation.y) * 0.08;
+      earthGroup.rotation.x += (targetRotX - earthGroup.rotation.x) * 0.08;
 
-      // Drifting clouds slightly faster
-      cloudsMesh.rotation.y += 0.0004;
+      // Drifting clouds faster
+      cloudsMesh.rotation.y += 0.0035;
 
-      // Gentle planetary idle spin when not dragging
+      // Dynamic planetary rotation when not dragging (6x faster)
       if (!isDragging) {
-        targetRotY += 0.001;
+        targetRotY += 0.006;
       }
 
       renderer.render(scene, camera);

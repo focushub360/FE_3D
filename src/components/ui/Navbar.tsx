@@ -50,6 +50,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRfq }) => {
             3D Powertrain
           </a>
           <a
+            href="#lifecycle-studio"
+            className="px-3 py-1.5 rounded-full hover:text-slate-900 hover:bg-slate-100 transition-colors text-cyan-700 font-bold"
+          >
+            Car Lifecycle 3D
+          </a>
+          <a
             href="#about"
             className="px-3 py-1.5 rounded-full hover:text-slate-900 hover:bg-slate-100 transition-colors"
           >

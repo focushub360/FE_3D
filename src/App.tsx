@@ -14,6 +14,7 @@ import { RfqSection, RfqModal } from './components/ui/RfqModal';
 import { Footer } from './components/Footer';
 import { Loader } from './components/ui/Loader';
 import { LifecycleStageHUD } from './components/ui/LifecycleStageHUD';
+import { AutomotiveLifecycleSection } from './components/AutomotiveLifecycleSection';
 import { AboutSection } from './components/AboutSection';
 import { CoreServicesSection } from './components/CoreServicesSection';
 import { OurImpactSection } from './components/OurImpactSection';
@@ -235,7 +236,10 @@ export function App() {
       </div>
 
       {/* COMPREHENSIVE CORPORATE CONTENT SECTIONS (INTEGRATED FROM OLD SITE & SPEC) */}
-      <div className="relative z-20 bg-[#F8FAFC] pointer-events-auto shadow-[0_-20px_50px_rgba(15,23,42,0.05)]">
+      <div className="relative z-20 bg-[#F8FAFC]/95 backdrop-blur-xl pointer-events-auto shadow-[0_-20px_50px_rgba(15,23,42,0.05)]">
+        {/* Full Steel Production to Car Delivery 3D Studio */}
+        <AutomotiveLifecycleSection />
+
         {/* Section 5: About Focus Engineering (500+ Projects, 18+ Years, Advantage) */}
         <AboutSection />
 
