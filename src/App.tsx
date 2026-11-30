@@ -13,6 +13,7 @@ import { QualitySection } from './components/ui/QualitySection';
 import { RfqSection, RfqModal } from './components/ui/RfqModal';
 import { Footer } from './components/Footer';
 import { Loader } from './components/ui/Loader';
+import { LifecycleStageHUD } from './components/ui/LifecycleStageHUD';
 import { AboutSection } from './components/AboutSection';
 import { CoreServicesSection } from './components/CoreServicesSection';
 import { OurImpactSection } from './components/OurImpactSection';
@@ -29,6 +30,7 @@ export function App() {
   const [rfqModalOpen, setRfqModalOpen] = useState(false);
   const [selectedHotspot, setSelectedHotspot] = useState<HotspotItem | null>(null);
   const [hotspotsVisible, setHotspotsVisible] = useState(false);
+  const [hudStage, setHudStage] = useState(0);
 
   // 3D Canvas Refs
   const assemblyRef = useRef<CarAssemblyHandle | null>(null);
@@ -54,7 +56,7 @@ export function App() {
     gsap.ticker.add(tickerCallback);
     gsap.ticker.lagSmoothing(0);
 
-    // 2. Master GSAP ScrollTrigger 3D Choreography Timeline
+    // 2. Master GSAP ScrollTrigger 3D Choreography Timeline (5-Stage Lifecycle)
     // Direct ref mutation for 60fps zero-react-state scroll scrubbing
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
@@ -68,6 +70,7 @@ export function App() {
 
       // Object to interpolate numeric values directly
       const sceneProps = {
+        lifecycleStage: 0.0, // 0 to 4 (BIW -> Powertrain -> CMM -> Body -> Showroom)
         explosion: 0,
         assemblyX: 0,
         assemblyY: -0.3,
@@ -85,6 +88,7 @@ export function App() {
       // Helper to push values to 3D refs on every scrub tick
       const update3D = () => {
         if (assemblyRef.current) {
+          assemblyRef.current.setLifecycleStage(sceneProps.lifecycleStage);
           assemblyRef.current.setExplosionProgress(sceneProps.explosion);
           assemblyRef.current.setAssemblePosition(
             sceneProps.assemblyX,
@@ -100,28 +104,29 @@ export function App() {
             [sceneProps.lookX, sceneProps.lookY, sceneProps.lookZ]
           );
         }
+        setHudStage(Math.floor(sceneProps.lifecycleStage));
       };
 
-      // PHASE 1 (0% -> 25% Scroll): Hero Stage
-      // Idle rotation, mouse parallax active
+      // STAGE 1 (0% -> 20% Scroll): Raw Steel & BIW (Body-In-White) Stamping
       tl.to(sceneProps, {
+        lifecycleStage: 0.8,
         assemblyRotY: Math.PI * 0.35,
         camZ: 5.2,
-        duration: 2.5,
+        duration: 2.0,
         ease: 'none',
         onUpdate: update3D,
       });
 
-      // PHASE 2 (25% -> 55% Scroll): Capabilities & Exploded View
-      // Explode sub-assemblies outward, tilt camera up, activate hotspots
+      // STAGE 2 (20% -> 45% Scroll): Powertrain & Mechanical Marriage
       tl.to(sceneProps, {
+        lifecycleStage: 1.6,
         explosion: 1.0,
-        assemblyRotY: Math.PI * 0.65,
+        assemblyRotY: Math.PI * 0.75,
         camX: 1.6,
-        camY: 2.0,
-        camZ: 5.2,
+        camY: 1.8,
+        camZ: 5.0,
         lookX: 0,
-        lookY: 0.3,
+        lookY: 0.2,
         lookZ: 0,
         duration: 3.0,
         ease: 'power1.inOut',
@@ -130,16 +135,16 @@ export function App() {
         onUpdate: update3D,
       });
 
-      // PHASE 3 (55% -> 80% Scroll): Quality & Precision (CMM & Wireframe)
-      // Pull together slightly, activate blueprint wireframe, macro zoom into cylinder tolerances
+      // STAGE 3 (45% -> 70% Scroll): Metrology & CMM Laser Quality Gate
       tl.to(sceneProps, {
-        explosion: 0.25,
+        lifecycleStage: 2.6,
+        explosion: 0.2,
         wireframe: 1,
-        assemblyRotY: Math.PI * 1.05,
+        assemblyRotY: Math.PI * 1.15,
         assemblyX: -0.2,
         camX: 1.1,
         camY: 0.8,
-        camZ: 2.4,
+        camZ: 2.5,
         lookX: 0,
         lookY: 0.4,
         lookZ: 0.1,
@@ -149,12 +154,29 @@ export function App() {
         onUpdate: update3D,
       });
 
-      // PHASE 4 (80% -> 100% Scroll): RFQ & Conversion
-      // Re-converge to assembled chassis, turn off wireframe, shift assembly left into background
+      // STAGE 4 (70% -> 88% Scroll): Finished Body Panels & Aerodynamic Paint
       tl.to(sceneProps, {
+        lifecycleStage: 3.5,
         explosion: 0,
         wireframe: 0,
-        assemblyRotY: Math.PI * 1.45,
+        assemblyRotY: Math.PI * 1.55,
+        assemblyX: -0.4,
+        assemblyY: -0.25,
+        camX: -1.2,
+        camY: 1.1,
+        camZ: 4.8,
+        lookX: 0,
+        lookY: 0.1,
+        lookZ: 0,
+        duration: 2.5,
+        ease: 'power1.inOut',
+        onUpdate: update3D,
+      });
+
+      // STAGE 5 (88% -> 100% Scroll): Dealership Showroom & Customer Handover
+      tl.to(sceneProps, {
+        lifecycleStage: 4.0,
+        assemblyRotY: Math.PI * 1.9,
         assemblyX: -1.8,
         assemblyY: -0.2,
         assemblyZ: 0.2,
@@ -184,6 +206,9 @@ export function App() {
 
       {/* Floating Pill Frosted Navigation */}
       <Navbar onOpenRfq={() => setRfqModalOpen(true)} />
+
+      {/* Floating 5-Stage Manufacturing Lifecycle Telemetry HUD */}
+      <LifecycleStageHUD currentStage={hudStage} />
 
       {/* FIXED BACKGROUND 3D CANVAS SCENE */}
       <Scene
